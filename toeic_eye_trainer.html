@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>托业 Part 3/4 考场实战训练器</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;background:#f1f5f9;color:#1e293b;display:flex;justify-content:center;padding:16px;margin:0}
+.box{max-width:720px;width:100%;background:#fff;border-radius:16px;padding:22px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;margin-bottom:14px}
+h1{font-size:1.2rem;margin:0}
+.tag{background:#eff6ff;color:#2563eb;padding:4px 12px;border-radius:20px;font-size:.85rem;font-weight:700}
+.bar-wrap{background:#e2e8f0;height:8px;border-radius:8px;overflow:hidden;margin:8px 0 16px}
+.bar{background:#2563eb;height:100%;width:100%;transition:width .1s linear}
+.area{position:relative;min-height:310px;display:flex;flex-direction:column;gap:10px}
+.card{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:12px}
+.q-txt{font-weight:700;font-size:.98rem;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opt{padding:7px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:6px;cursor:pointer;font-size:.88rem;text-align:left}
+.opt.sel{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:600}
+.opt.ok{background:#10b981!important;color:#fff!important;border-color:#10b981!important}
+.opt.err{background:#ef4444!important;color:#fff!important;border-color:#ef4444!important}
+.mask{position:absolute;inset:0;background:rgba(255,255,255,.98);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border-radius:10px;z-index:5;padding:20px}
+.hide{display:none!important}
+.no-click{pointer-events:none;user-select:none}
+.review{margin-top:14px;padding:12px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;font-size:.88rem;line-height:1.5}
+.script{margin-top:8px;padding:8px;background:#fff;border-radius:6px;border:1px dashed #86efac;color:#334155}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0}
+button{background:#2563eb;color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:.92rem;font-weight:600;cursor:pointer}
+.btn2{background:#fff;color:#2563eb;border:1.5px solid #2563eb}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="top">
+    <h1>🎧 托业 Part 3/4 考场实战训练器</h1>
+    <div><span class="tag" id="r-tag">第 1 / 3 组</span> <span class="tag" id="sc-tag">得分: 0/0</span></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-weight:700">
+    <span id="st" style="color:#64748b">准备就绪（请开启声音）</span>
+    <span id="tm" style="color:#2563eb;font-size:1.3rem">8.0s</span>
+  </div>
+  <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+  <div class="area">
+    <div class="mask" id="mask">
+      <h2 style="margin:0 0 10px">🚫 考场禁画规则：8秒盲扫 + 实时听音</h2>
+      <p style="color:#64748b;margin:0 0 18px;line-height:1.6">前 <strong>8秒</strong> 禁止点击！纯靠眼睛扫读 3 道题干并在脑中压缩成中文短语。<br>8秒一到<strong>自动播放英文音频</strong>，边听边选出答案！</p>
+      <button onclick="startSet()">开始考场实战训练</button>
+    </div>
+    <div id="q-list" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+  <div class="review hide" id="rev"></div>
+  <div class="foot">
+    <select id="sec" onchange="if(phase==='idle')document.getElementById('tm').innerText=this.value+'.0s'" style="padding:6px;border-radius:6px;border:1px solid #cbd5e1">
+      <option value="10">10秒 (适应期)</option>
+      <option value="8" selected>8秒 (真实考场)</option>
+      <option value="6">6秒 (高压提速)</option>
+    </select>
+    <div style="display:flex;gap:8px">
+      <button class="btn2 hide" id="b-rep" onclick="playAudio()">🔊 重听</button>
+      <button class="hide" id="b-sub" onclick="grade()">交卷解析</button>
+      <button class="hide" id="b-nxt" onclick="nextSet()">下一组 ➔</button>
+    </div>
+  </div>
+</div>
+<script>
+const SETS=[
+  {tags:["① 讨论啥活动","② 男士担心啥","③ 女士建议啥"],audio:[{r:"M",t:"Hi Sarah, are we still on track for next week's product launch event?"},{r:"W",t:"Mostly, yes. The venue is booked, however, the catering company just called to say they might be short-staffed."},{r:"M",t:"Oh no, we have over two hundred clients attending, so food service needs to be smooth."},{r:"W",t:"Don't worry. I know another reliable caterer downtown. Let me call them right now as a backup."}],qs:[{q:"1. What are the speakers mainly discussing?",o:["Booking a hotel","A product launch event","Printing brochures","Hiring new staff"],a:1},{q:"2. What is the man concerned about?",o:["High venue cost","Low attendance","Smooth food service","Delayed delivery"],a:2},{q:"3. What does the woman suggest doing?",o:["Canceling the event","Calling a backup caterer","Serving fewer guests","Contacting the manager"],a:1}]},
+  {tags:["① 男为啥来电","② 订单啥问题","③ 男提出干嘛"],audio:[{r:"W",t:"Thank you for calling Apex Supplies. How may I help you?"},{r:"M",t:"I'm calling about order 4082. We received our ergonomic chairs today, but there's a mistake. You sent twelve chairs, right?"},{r:"W",t:"Yes, twelve black chairs."},{r:"M",t:"Well, four of them are gray instead of black. Since we have a meeting on Friday, could I drive to your warehouse and exchange them myself?"}],qs:[{q:"1. Why is the man calling?",o:["To cancel an order","To report a shipping mistake","To schedule a meeting","To ask for a refund"],a:1},{q:"2. What is the problem with the shipment?",o:["Wrong color items","Damaged chairs","Missing four chairs","Wrong address"],a:0},{q:"3. What does the man offer to do?",o:["Pay express shipping","Wait until Monday","Exchange at the warehouse","Send item photos"],a:2}]},
+  {tags:["① 听众是谁","② 活动为啥改","③ 周五前干嘛"],audio:[{r:"W",t:"Attention all warehouse staff. Due to the severe thunderstorm warning this Saturday, our company picnic at Riverside Park is postponed until next month. Please stop by the human resources office before Friday at five P.M. to pick up your event T-shirt and sign the attendance sheet."}],qs:[{q:"1. Who most likely are the listeners?",o:["Park visitors","Weather forecasters","Warehouse employees","Event planners"],a:2},{q:"2. Why has the event been postponed?",o:["Few people signed up","Bad weather expected","Park is closed","Shirts arrived late"],a:1},{q:"3. What are the listeners asked to do before Friday?",o:["Submit a schedule","Pay for lunch","Collect a shirt and sign a form","Clean the warehouse"],a:2}]}
+];
+let idx=0,phase='idle',tmr=null,tMax=8,tCur=8,picks=[-1,-1,-1],totQ=0,totOk=0;
+function startSet(){
+  window.speechSynthesis.cancel();picks=[-1,-1,-1];phase='scan';
+  ['mask','rev','b-nxt','b-rep','b-sub'].forEach(id=>document.getElementById(id).classList.add('hide'));
+  const ql=document.getElementById('q-list');ql.className='no-click';
+  ql.innerHTML=SETS[idx].qs.map((item,qi)=>`<div class="card"><div class="q-txt">${item.q}</div><div class="opts">${item.o.map((op,oi)=>`<button class="opt" id="o-${qi}-${oi}" onclick="pick(${qi},${oi})">${String.fromCharCode(65+oi)}. ${op}</button>`).join('')}</div></div>`).join('');
+  tMax=parseFloat(document.getElementById('sec').value);tCur=tMax;
+  const st=document.getElementById('st'),tm=document.getElementById('tm'),bar=document.getElementById('bar');
+  st.innerText='👀 禁画盲扫中！快压缩成中文标签...';st.style.color='#2563eb';bar.style.background='#2563eb';bar.style.width='100%';
+  clearInterval(tmr);
+  tmr=setInterval(()=>{tCur-=0.1;if(tCur<=0){clearInterval(tmr);tm.innerText='0.0s';bar.style.width='0%';beginListening();return;}tm.innerText=tCur.toFixed(1)+'s';bar.style.width=(tCur/tMax*100)+'%';if(tCur<=3)bar.style.background='#ef4444';},100);
+}
+function beginListening(){
+  phase='listen';document.getElementById('q-list').className='';
+  document.getElementById('st').innerText='🎧 音频播放中！边听边选答案...';document.getElementById('st').style.color='#10b981';
+  document.getElementById('b-rep').classList.remove('hide');document.getElementById('b-sub').classList.remove('hide');
+  playAudio();
+}
+function playAudio(){
+  window.speechSynthesis.cancel();
+  const lines=SETS[idx].audio,voices=window.speechSynthesis.getVoices().filter(v=>v.lang.includes('en'));let i=0;
+  function speakNext(){if(i>=lines.length)return;const u=new SpeechSynthesisUtterance(lines[i].t);u.lang='en-US';u.rate=1.02;u.pitch=lines[i].r==='M'?0.82:1.18;if(voices.length)u.voice=voices[0];u.onend=()=>{i++;setTimeout(speakNext,250);};window.speechSynthesis.speak(u);}
+  speakNext();
+}
+function pick(qi,oi){if(phase!=='listen')return;picks[qi]=oi;for(let k=0;k<4;k++)document.getElementById(`o-${qi}-${k}`).classList.remove('sel');document.getElementById(`o-${qi}-${oi}`).classList.add('sel');}
+function grade(){
+  window.speechSynthesis.cancel();phase='done';document.getElementById('b-sub').classList.add('hide');
+  document.getElementById('st').innerText='✅ 批改完成！核对你的大脑压缩标签与原文';let ok=0;
+  SETS[idx].qs.forEach((item,qi)=>{for(let k=0;k<4;k++){const el=document.getElementById(`o-${qi}-${k}`);el.classList.add('locked');if(k===item.a)el.classList.add('ok');else if(picks[qi]===k)el.classList.add('err');}if(picks[qi]===item.a)ok++;});
+  totQ+=3;totOk+=ok;document.getElementById('sc-tag').innerText=`得分: ${totOk}/${totQ}`;
+  const rev=document.getElementById('rev');rev.innerHTML=`<strong>🧠 8秒审题黄金标签：</strong>${SETS[idx].tags.join(' ｜ ')}<div class="script"><strong>📜 听力原文：</strong><br>${SETS[idx].audio.map(x=>`<b>${x.r==='M'?'男':'女'}:</b> ${x.t}`).join('<br>')}</div>`;rev.classList.remove('hide');
+  const nxt=document.getElementById('b-nxt');nxt.innerText=idx<SETS.length-1?`进入第 ${idx+2} 组 ➔`:'重新循环 ↻';nxt.classList.remove('hide');
+}
+function nextSet(){idx=idx<SETS.length-1?idx+1:0;if(idx===0){totQ=0;totOk=0;document.getElementById('sc-tag').innerText='得分: 0/0';}document.getElementById('r-tag').innerText=`第 ${idx+1} / ${SETS.length} 组`;startSet();}
+</script>
+</body>
+</html>
